@@ -236,4 +236,20 @@ class BarTitleTest {
 
     assertEquals(formatCost(cost), BarTitle.format(snapshot, Provider.COMMAND_CODE))
   }
+
+  @Test
+  fun floatingValueShowsTheSelectedHarnessTitle() {
+    val snapshot = snapshotOf(providerUsage(Provider.GROK, grok = grokLimits(46.4)))
+
+    assertEquals("W 46%", floatingValue(snapshot, Provider.GROK, null))
+    assertEquals("–", floatingValue(snapshot, Provider.CODEX, null))
+  }
+
+  @Test
+  fun floatingValueFallsBackWhileLoadingOrOffline() {
+    assertEquals(BAR_LOADING, floatingValue(null, Provider.COMMAND_CODE, null))
+    assertEquals(BAR_PLACEHOLDER, floatingValue(null, Provider.COMMAND_CODE, "connection refused"))
+    val snapshot = snapshotOf(providerUsage(Provider.COMMAND_CODE, today = UsageWindow(costUsd = 2.5)))
+    assertEquals("$2.50", floatingValue(snapshot, Provider.COMMAND_CODE, "connection refused"))
+  }
 }

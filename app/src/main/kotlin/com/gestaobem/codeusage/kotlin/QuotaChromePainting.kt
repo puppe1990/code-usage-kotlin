@@ -24,7 +24,7 @@ internal fun QuotaView.drawChromeHeader(
       state.loading -> "cotas de IA · carregando…"
       else -> "cotas de IA · aguardando bridge"
     }
-  drawLabel(canvas, subtitle, left, 47f, 10.5f, INK_DIM, maxWidth = right - left - 54f)
+  drawLabel(canvas, subtitle, left, 47f, 10.5f, INK_DIM, maxWidth = right - left - 104f)
 
   val cx = right - 20f
   val cy = 24f
@@ -41,6 +41,25 @@ internal fun QuotaView.drawChromeHeader(
   )
   drawRefreshIcon(canvas, cx, cy, state.loading)
   refreshRect.set(cx - 24f, cy - 24f, cx + 24f, cy + 24f)
+
+  val floatCx = right - 60f
+  val floatPressed = pressedRegion == "float"
+  drawBox(
+    canvas,
+    floatCx - 17f,
+    cy - 17f,
+    floatCx + 17f,
+    cy + 17f,
+    17f,
+    when {
+      floatingActive -> ACCENT
+      floatPressed -> SURFACE_PRESS
+      else -> SURFACE_RAISED
+    },
+    if (floatingActive) ACCENT else LINE,
+  )
+  drawFloatingIcon(canvas, floatCx, cy, floatingActive)
+  floatRect.set(floatCx - 24f, cy - 24f, floatCx + 24f, cy + 24f)
   return HEADER_HEIGHT
 }
 

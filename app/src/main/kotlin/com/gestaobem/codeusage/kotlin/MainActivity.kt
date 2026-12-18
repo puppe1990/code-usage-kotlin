@@ -1,11 +1,15 @@
 package com.gestaobem.codeusage.kotlin
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.WindowManager
 import com.gestaobem.codeusage.BRIDGE_LOOPBACK_URL
 import com.gestaobem.codeusage.BridgeError
@@ -25,6 +29,10 @@ private const val PREFS = "code_usage"
 private const val KEY_HARNESS = "harness"
 
 class MainActivity : Activity() {
+  companion object {
+    const val KEY_FLOATING = "floating"
+  }
+
   private lateinit var view: QuotaView
   private val bridge = SnapshotClient(BRIDGE_LOOPBACK_URL, HttpBridgeTransport())
   private val bridgeLauncher = BridgeLauncher(this)
@@ -55,6 +63,7 @@ class MainActivity : Activity() {
       QuotaView(this).apply {
         state = this@MainActivity.state
         onRefresh = ::refresh
+        onToggleFloating = ::toggleFloating
         onCycleHarness = { selectHarness(nextHarness(state.harness)) }
         onSelectHarness = ::selectHarness
       }
@@ -75,6 +84,8 @@ class MainActivity : Activity() {
 
   override fun onResume() {
     super.onResume()
+    syncHarnessFromPrefs()
+    syncFloating()
     loopRunning = true
     mainHandler.removeCallbacks(refreshLoop)
     mainHandler.post(refreshLoop)
@@ -121,6 +132,58 @@ class MainActivity : Activity() {
     state = state.withHarness(provider)
     view.state = state
     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_HARNESS, provider.key).apply()
+  }
+
+  private fun syncHarnessFromPrefs() {
+    val saved = parseHarness(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_HARNESS, null))
+    if (saved == state.harness) return
+    state = state.withHarness(saved)
+    view.state = state
+  }
+
+  private fun syncFloating() {
+    val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+    val wanted = prefs.getBoolean(KEY_FLOATING, false)
+    val allowed = Settings.canDrawOverlays(this)
+    if (!allowed && FloatingQuotaService.isRunning) {
+      stopService(Intent(this, FloatingQuotaService::class.java))
+      view.floatingActive = false
+      return
+    }
+    if (wanted && allowed && !FloatingQuotaService.isRunning) startFloatingService()
+    view.floatingActive = FloatingQuotaService.isRunning || (wanted && allowed)
+  }
+
+  private fun toggleFloating() {
+    val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+    if (FloatingQuotaService.isRunning) {
+      prefs.edit().putBoolean(KEY_FLOATING, false).apply()
+      stopService(Intent(this, FloatingQuotaService::class.java))
+      view.floatingActive = false
+      return
+    }
+    if (!Settings.canDrawOverlays(this)) {
+      prefs.edit().putBoolean(KEY_FLOATING, true).apply()
+      val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+      val opened = runCatching { startActivity(intent) }.isSuccess
+      if (!opened) {
+        prefs.edit().putBoolean(KEY_FLOATING, false).apply()
+        view.floatingActive = false
+      }
+      return
+    }
+    prefs.edit().putBoolean(KEY_FLOATING, true).apply()
+    startFloatingService()
+    view.floatingActive = true
+  }
+
+  private fun startFloatingService() {
+    val intent = Intent(this, FloatingQuotaService::class.java)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      startForegroundService(intent)
+    } else {
+      startService(intent)
+    }
   }
 
   private fun mutate(transform: (QuotaState) -> QuotaState) {

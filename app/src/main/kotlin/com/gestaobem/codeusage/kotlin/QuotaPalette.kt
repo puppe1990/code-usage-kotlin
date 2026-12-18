@@ -1,5 +1,7 @@
 package com.gestaobem.codeusage.kotlin
 
+import android.graphics.Paint
+
 internal const val BG = 0xFF0E1118.toInt()
 internal const val SURFACE = 0xFF151B26.toInt()
 internal const val SURFACE_RAISED = 0xFF1A2130.toInt()
@@ -20,3 +22,10 @@ internal const val TRACK = 0xFF262E3C.toInt()
 internal const val STAR_OFF = 0xFF5F6B80.toInt()
 internal const val NOTICE_BG = 0xFF33260F.toInt()
 internal const val NOTICE_FG = 0xFFFACC15.toInt()
+
+internal interface QuotaPaints {
+  val fillPaint: Paint
+  val strokePaint: Paint
+  val textPaint: Paint
+  val barShaderPaint: Paint
+}

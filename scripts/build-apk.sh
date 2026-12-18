@@ -3,17 +3,21 @@
 set -euo pipefail
 "$(cd "$(dirname "$0")" && pwd)/ensure-tools.sh"
 source "$(cd "$(dirname "$0")" && pwd)/env.sh"
-mkdir -p build/app-classes build/res build/dex build/out
-rm -rf build/app-classes/* build/res/* build/dex/* build/out/*
-
-echo "== compilando Kotlin (core + app) =="
-kotlinc core/src/main/kotlin app/src/main/kotlin \
-  -classpath "$ANDROID_JAR:$JSON_JAR" "${KOTLIN_OPTS[@]}" -d build/app-classes
+mkdir -p build/app-classes build/res build/dex build/out build/r-java build/r-classes
+rm -rf build/app-classes/* build/res/* build/dex/* build/out/* build/r-java/* build/r-classes/*
 
 echo "== recursos (aapt2) =="
 aapt2 compile --dir app/src/main/res -o build/res.zip
 aapt2 link --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_JAR" \
-  -o build/out/base.apk build/res.zip
+  --java build/r-java -o build/out/base.apk build/res.zip
+
+echo "== R.java =="
+javac -classpath "$ANDROID_JAR" -d build/r-classes $(find build/r-java -name '*.java')
+jar --create --file build/r.jar -C build/r-classes .
+
+echo "== compilando Kotlin (core + app) =="
+kotlinc core/src/main/kotlin app/src/main/kotlin \
+  -classpath "$ANDROID_JAR:$JSON_JAR:build/r.jar" "${KOTLIN_OPTS[@]}" -d build/app-classes
 
 echo "== dex (d8) =="
 jar --create --file build/app.jar -C build/app-classes .

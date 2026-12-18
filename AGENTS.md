@@ -1,6 +1,6 @@
 # AGENTS
 
-Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (TDD with JUnit 4 + kotlin-faker) + Canvas-drawn `app/` UI. No Gradle, AndroidX, Compose, or WebView. The app reads a JSON snapshot from the local Termux bridge in `bridge/` (`http://127.0.0.1:18771`, `GET /snapshot`) and starts it through Termux `RUN_COMMAND`.
+Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (TDD with JUnit 4 + kotlin-faker) + Canvas-drawn `app/` UI (panel + floating overlay widget). No Gradle, AndroidX, Compose, or WebView. The app reads a JSON snapshot from the local Termux bridge in `bridge/` (`http://127.0.0.1:18771`, `GET /snapshot`) and starts it through Termux `RUN_COMMAND`.
 
 ## Commands
 
@@ -8,7 +8,7 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - `npm run lint` — ktlint 1.5 (2 spaces, 120 cols via `.editorconfig`).
 - `npm run format` / `npm run format:check` — Prettier for Markdown, JSON, YAML and `.mjs`.
 - `npm run ci` — format:check + lint + tests; run before commit (hook + GitHub Actions mirror this gate).
-- `./scripts/build-apk.sh` — kotlinc + aapt2 + d8 + apksigner → `build/code-usage.apk`.
+- `./scripts/build-apk.sh` — kotlinc + aapt2/javac (`R` class) + d8 + apksigner → `build/code-usage.apk`.
 - `adb -s <serial> install -r build/code-usage.apk && adb -s <serial> shell am start -n com.gestaobem.codeusage.kotlin/.MainActivity`
 
 ## Code rules
@@ -29,8 +29,8 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - Faker: `kotlin-faker` (`io.github.serpro69:kotlin-faker:1.16.2`) via `seededFaker()` in `TestFaker.kt`; bridge tests use `@faker-js/faker` with `faker.seed(...)`.
 - Port goldens from `ia/code-usage` (`src-tauri/src/usage/*.rs` + fixtures) — keep parsers and limits math equal when editing either side.
 - Tests never touch the real CLIs, the bridge or live APIs: bridge module tests use fixtures and local `http.createServer` stubs; SQLite tests build a temp DB.
-- Rendering/layout changes: `npm test && ./scripts/build-apk.sh`, then install on device and check portrait (scroll, taps on bar/★/refresh).
-- Keep `scripts/test.sh` as the one-command test entry point and update README test counts when adding tests.
+- Rendering/layout changes: `npm test && ./scripts/build-apk.sh`, then install on device and check portrait (scroll, taps on bar/★/refresh/floating toggle, and the floating pill over another app).
+- Keep `scripts/test.sh` as the one-command test entry point and update README test counts when adding tests (currently 53 JUnit + 54 Node bridge tests).
 
 ## Structure
 
@@ -38,10 +38,13 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - `core/src/test/kotlin/com/gestaobem/codeusage/`: 7 JUnit test classes + `TestFaker.kt` + `TestFixtures.kt`.
 - `bridge/`: `start.mjs`, `server.mjs`, `snapshot.mjs`, `window.mjs`, `paths.mjs`, `json.mjs`, `errors.mjs`, `limits_http.mjs`, provider modules (`commandcode.mjs`, `commandcode_api.mjs`, `grok.mjs`, `opencode.mjs`, `opencode_go.mjs`, `codex.mjs`), and `test/*.test.mjs` with `test/fixtures/` copied from code-usage.
 - `app/src/main/kotlin/com/gestaobem/codeusage/kotlin/`:
-  - `MainActivity.kt` — lifecycle, 60 s refresh loop, 5 s error retry, harness preference, bridge permission/start.
-  - `BridgeLauncher.kt` — Termux `RUN_COMMAND` intent (`com.termux.app.RunCommandService`, background) and `com.termux.permission.RUN_COMMAND`.
-  - `QuotaView.kt` — state, scroll, touch regions (refresh, bar, card/star).
-  - `QuotaPalette.kt`, `QuotaPainting.kt`, `QuotaChromePainting.kt`, `QuotaCardsPainting.kt` — Canvas renderers.
+  - `MainActivity.kt` — lifecycle, 60 s refresh loop, 5 s error retry, harness/floating preference sync, bridge permission/start, overlay permission flow, foreground-service launch.
+  - `BridgeLauncher.kt` — Termux `RUN_COMMAND` intent (`com.termux.app.RunCommandService`, background) and `com.termux.permission.RUN_COMMAND` (Context-based, shared by activity and service).
+  - `QuotaView.kt` — state, scroll, touch regions (refresh, floating toggle, bar, card/star).
+  - `QuotaPalette.kt`, `QuotaPainting.kt`, `QuotaChromePainting.kt`, `QuotaCardsPainting.kt` — Canvas renderers; `QuotaPainting` helpers extend the `QuotaPaints` interface shared by `QuotaView` and `FloatingQuotaView`.
+  - `FloatingQuotaService.kt` — foreground overlay service (`TYPE_APPLICATION_OVERLAY` on O+, `TYPE_PHONE` below), notification channel/action, 60 s refresh loop, 5 s retry, shared prefs listener and drag position.
+  - `FloatingQuotaView.kt` — draggable pill (icon + harness + bar value + ×; tap cycles, long-press opens the app, × closes).
+- `app/src/main/res/drawable/ic_notification.xml` — notification small icon (the build compiles the generated `R` class with `javac`).
 - Centralize colors in `QuotaPalette.kt`; bridge URL/port and workdir in core `BridgeLaunch.kt`.
 
 ## Bridge / app caveats
@@ -54,3 +57,6 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - Loopback HTTP uses `Proxy.NO_PROXY`; the manifest sets `usesCleartextTraffic="true"`. The bridge binds `127.0.0.1` only and never sends credentials to the app.
 - Bridge auto-start: the app sends `bash -c` with an idempotent `curl` health check and `setsid node <workdir>/bridge/start.mjs --bind 127.0.0.1 --port 18771` in `BRIDGE_WORKDIR`; retry gate is 5 s. Termux needs `allow-external-apps = true` and the app needs the granted `RUN_COMMAND` permission.
 - Package `com.gestaobem.codeusage.kotlin` (core package `com.gestaobem.codeusage`, same split as `hy300-remoto-kotlin`).
+- Floating widget: overlay requires `SYSTEM_ALERT_WINDOW` (adb: `appops set com.gestaobem.codeusage.kotlin SYSTEM_ALERT_WINDOW allow`) and runs as a foreground service with a `floating_quota` notification channel (`FOREGROUND_SERVICE` permission). Shared prefs keys: `harness`, `floating`, `float_x`, `float_y` (px). `FloatingQuotaService.isRunning` is read by the activity; `onResume` re-reads `harness` and auto-starts the widget when `floating` is wanted and `Settings.canDrawOverlays` is true. Tapping × or the notification action clears `floating` and stops the service; the activity's header toggle is left of ↻.
+- Build script order matters: aapt2 compiles/link resources and generates `R.java` (`--java build/r-java`), `javac` builds `build/r.jar` for `R.drawable.ic_notification`, then `kotlinc` compiles core+app with `build/r.jar` on the classpath. Never reference `R` without that step.
+- `floatingValue(snapshot, harness, error)` in core decides the pill text (`BarTitle`, `…` while loading, `–` offline); the service keeps the last snapshot on failure.

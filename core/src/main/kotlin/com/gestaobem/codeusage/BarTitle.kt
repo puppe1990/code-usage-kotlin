@@ -2,6 +2,18 @@ package com.gestaobem.codeusage
 
 const val BAR_PLACEHOLDER = "–"
 const val BAR_SEPARATOR = " · "
+const val BAR_LOADING = "…"
+
+fun floatingValue(
+  snapshot: UsageSnapshot?,
+  harness: Provider,
+  error: String?,
+): String =
+  when {
+    snapshot != null -> BarTitle.format(snapshot, harness)
+    error != null -> BAR_PLACEHOLDER
+    else -> BAR_LOADING
+  }
 
 object BarTitle {
   fun format(

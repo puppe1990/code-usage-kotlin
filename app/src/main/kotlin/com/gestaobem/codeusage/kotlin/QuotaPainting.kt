@@ -9,7 +9,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import com.gestaobem.codeusage.Provider
 
-internal fun QuotaView.drawBox(
+internal fun QuotaPaints.drawBox(
   canvas: Canvas,
   left: Float,
   top: Float,
@@ -32,7 +32,7 @@ internal fun QuotaView.drawBox(
   }
 }
 
-internal fun QuotaView.prepareText(
+internal fun QuotaPaints.prepareText(
   size: Float,
   color: Int,
   bold: Boolean = false,
@@ -46,7 +46,7 @@ internal fun QuotaView.prepareText(
   textPaint.letterSpacing = letterSpacing
 }
 
-internal fun QuotaView.fitLabel(
+internal fun QuotaPaints.fitLabel(
   label: String,
   maxWidth: Float,
 ): String {
@@ -57,7 +57,7 @@ internal fun QuotaView.fitLabel(
   return label.substring(0, cut) + "…"
 }
 
-internal fun QuotaView.drawLabel(
+internal fun QuotaPaints.drawLabel(
   canvas: Canvas,
   label: String,
   x: Float,
@@ -76,7 +76,7 @@ internal fun QuotaView.drawLabel(
   textPaint.textAlign = Paint.Align.LEFT
 }
 
-internal fun QuotaView.measureLabel(
+internal fun QuotaPaints.measureLabel(
   label: String,
   size: Float,
   bold: Boolean = false,
@@ -85,7 +85,7 @@ internal fun QuotaView.measureLabel(
   return textPaint.measureText(label)
 }
 
-internal fun QuotaView.drawLimitBar(
+internal fun QuotaPaints.drawLimitBar(
   canvas: Canvas,
   left: Float,
   top: Float,
@@ -114,7 +114,7 @@ internal fun QuotaView.drawLimitBar(
   barShaderPaint.shader = null
 }
 
-internal fun QuotaView.drawProviderIcon(
+internal fun QuotaPaints.drawProviderIcon(
   canvas: Canvas,
   provider: Provider,
   cx: Float,
@@ -130,7 +130,7 @@ internal fun QuotaView.drawProviderIcon(
   }
 }
 
-private fun QuotaView.drawCommandCodeIcon(
+private fun QuotaPaints.drawCommandCodeIcon(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -148,7 +148,7 @@ private fun QuotaView.drawCommandCodeIcon(
   canvas.drawLine(cx - diag, cy + diag, cx + diag, cy - diag, strokePaint)
 }
 
-private fun QuotaView.drawGrokIcon(
+private fun QuotaPaints.drawGrokIcon(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -160,7 +160,7 @@ private fun QuotaView.drawGrokIcon(
   canvas.drawLine(cx - half * 0.6f, cy + half * 0.6f, cx + half * 0.6f, cy - half * 0.6f, strokePaint)
 }
 
-private fun QuotaView.drawOpenCodeIcon(
+private fun QuotaPaints.drawOpenCodeIcon(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -173,7 +173,7 @@ private fun QuotaView.drawOpenCodeIcon(
   canvas.drawRect(cx - half * 0.42f, cy - half * 0.42f, cx + half * 0.42f, cy + half * 0.42f, fillPaint)
 }
 
-private fun QuotaView.drawCodexIcon(
+private fun QuotaPaints.drawCodexIcon(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -190,7 +190,7 @@ private fun QuotaView.drawCodexIcon(
   canvas.drawLine(cx + half * 0.06f, cy + half * 0.24f, cx + half * 0.4f, cy + half * 0.24f, strokePaint)
 }
 
-internal fun QuotaView.drawStar(
+internal fun QuotaPaints.drawStar(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -211,7 +211,7 @@ internal fun QuotaView.drawStar(
   canvas.drawPath(path, fillPaint)
 }
 
-internal fun QuotaView.drawRefreshIcon(
+internal fun QuotaPaints.drawRefreshIcon(
   canvas: Canvas,
   cx: Float,
   cy: Float,
@@ -240,4 +240,18 @@ internal fun QuotaView.drawRefreshIcon(
   arrow.close()
   fillPaint.color = INK
   canvas.drawPath(arrow, fillPaint)
+}
+
+internal fun QuotaPaints.drawFloatingIcon(
+  canvas: Canvas,
+  cx: Float,
+  cy: Float,
+  active: Boolean,
+) {
+  val color = if (active) BG else INK
+  strokePaint.color = color
+  strokePaint.strokeWidth = 1.6f
+  canvas.drawRoundRect(RectF(cx - 7f, cy - 6f, cx + 7f, cy + 6f), 2.5f, 2.5f, strokePaint)
+  fillPaint.color = color
+  canvas.drawRoundRect(RectF(cx - 4.5f, cy + 1.5f, cx + 4.5f, cy + 4.2f), 1.2f, 1.2f, fillPaint)
 }

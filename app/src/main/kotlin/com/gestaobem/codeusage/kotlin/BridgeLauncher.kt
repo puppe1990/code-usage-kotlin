@@ -1,6 +1,6 @@
 package com.gestaobem.codeusage.kotlin
 
-import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import com.gestaobem.codeusage.bridgeLaunch
@@ -12,13 +12,13 @@ private const val RUN_COMMAND_SERVICE = "com.termux.app.RunCommandService"
 private const val ACTION_RUN_COMMAND = "com.termux.RUN_COMMAND"
 
 class BridgeLauncher(
-  private val activity: Activity,
+  private val context: Context,
 ) {
-  fun termuxInstalled(): Boolean = runCatching { activity.packageManager.getPackageInfo(TERMUX_PACKAGE, 0) }.isSuccess
+  fun termuxInstalled(): Boolean = runCatching { context.packageManager.getPackageInfo(TERMUX_PACKAGE, 0) }.isSuccess
 
   fun canLaunch(): Boolean =
     termuxInstalled() &&
-      activity.checkSelfPermission(TERMUX_RUN_COMMAND_PERMISSION) == PackageManager.PERMISSION_GRANTED
+      context.checkSelfPermission(TERMUX_RUN_COMMAND_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
   fun launch(): Boolean {
     if (!canLaunch()) return false
@@ -31,6 +31,6 @@ class BridgeLauncher(
         putExtra("com.termux.RUN_COMMAND_WORKDIR", launch.workdir)
         putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
       }
-    return runCatching { activity.startService(intent) }.isSuccess
+    return runCatching { context.startService(intent) }.isSuccess
   }
 }

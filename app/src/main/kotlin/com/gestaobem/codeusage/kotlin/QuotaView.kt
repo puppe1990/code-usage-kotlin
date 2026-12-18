@@ -12,9 +12,10 @@ import com.gestaobem.codeusage.PanelModelBuilder
 import com.gestaobem.codeusage.Provider
 import com.gestaobem.codeusage.QuotaState
 
-class QuotaView(
+internal class QuotaView(
   context: Context,
-) : View(context) {
+) : View(context),
+  QuotaPaints {
   var state: QuotaState = QuotaState()
     set(value) {
       field = value
@@ -22,22 +23,31 @@ class QuotaView(
       invalidate()
     }
 
+  var floatingActive: Boolean = false
+    set(value) {
+      if (field == value) return
+      field = value
+      invalidate()
+    }
+
   var onRefresh: () -> Unit = {}
+  var onToggleFloating: () -> Unit = {}
   var onCycleHarness: () -> Unit = {}
   var onSelectHarness: (Provider) -> Unit = {}
 
   internal val density = resources.displayMetrics.density
-  internal val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-  internal val strokePaint =
+  override val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+  override val strokePaint =
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
       style = Paint.Style.STROKE
       strokeCap = Paint.Cap.ROUND
       strokeJoin = Paint.Join.ROUND
     }
-  internal val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-  internal val barShaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+  override val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+  override val barShaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
   internal val refreshRect = RectF()
+  internal val floatRect = RectF()
   internal val barRect = RectF()
   internal val starRects = mutableMapOf<Provider, RectF>()
   internal val cardRects = mutableMapOf<Provider, RectF>()
@@ -209,6 +219,7 @@ class QuotaView(
     y: Float,
   ): String? {
     if (refreshRect.contains(x, y)) return "refresh"
+    if (floatRect.contains(x, y)) return "float"
     if (barRect.contains(x, y)) return "bar"
     if (y < contentTop) return null
     val contentY = y - contentTop + scrollOffset
@@ -224,6 +235,7 @@ class QuotaView(
   private fun trigger(region: String) {
     when {
       region == "refresh" -> onRefresh()
+      region == "float" -> onToggleFloating()
       region == "bar" -> onCycleHarness()
       region.startsWith("star:") || region.startsWith("card:") -> {
         val key = region.substringAfter(':')
