@@ -88,7 +88,7 @@ class QuotaWidgetProvider : AppWidgetProvider() {
     ): RemoteViews {
       val views = RemoteViews(context.packageName, R.layout.quota_widget)
       val density = context.resources.displayMetrics.density
-      val icons = WidgetIcons()
+      val icons = WidgetIcons(context)
       views.setImageViewBitmap(R.id.widget_icon, icons.provider(harness, 20f, density))
       views.setTextViewText(R.id.widget_title, harness.displayName)
       views.setTextViewText(R.id.widget_value, value)

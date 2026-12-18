@@ -28,4 +28,5 @@ internal interface QuotaPaints {
   val strokePaint: Paint
   val textPaint: Paint
   val barShaderPaint: Paint
+  val providerIcons: ProviderIcons
 }

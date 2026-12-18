@@ -1,12 +1,15 @@
 package com.gestaobem.codeusage.kotlin
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.gestaobem.codeusage.Provider
 import kotlin.math.ceil
 
-internal class WidgetIcons : QuotaPaints {
+internal class WidgetIcons(
+  context: Context,
+) : QuotaPaints {
   override val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
   override val strokePaint =
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -16,6 +19,7 @@ internal class WidgetIcons : QuotaPaints {
     }
   override val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
   override val barShaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+  override val providerIcons = ProviderIcons(context)
 
   fun provider(
     provider: Provider,

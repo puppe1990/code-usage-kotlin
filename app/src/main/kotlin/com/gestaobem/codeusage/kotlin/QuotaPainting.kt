@@ -121,73 +121,7 @@ internal fun QuotaPaints.drawProviderIcon(
   cy: Float,
   size: Float,
 ) {
-  val half = size / 2f
-  when (provider) {
-    Provider.COMMAND_CODE -> drawCommandCodeIcon(canvas, cx, cy, half)
-    Provider.GROK -> drawGrokIcon(canvas, cx, cy, half)
-    Provider.OPEN_CODE -> drawOpenCodeIcon(canvas, cx, cy, half)
-    Provider.CODEX -> drawCodexIcon(canvas, cx, cy, half)
-  }
-}
-
-private fun QuotaPaints.drawCommandCodeIcon(
-  canvas: Canvas,
-  cx: Float,
-  cy: Float,
-  half: Float,
-) {
-  fillPaint.color = INK
-  canvas.drawRoundRect(RectF(cx - half, cy - half, cx + half, cy + half), half * 0.3f, half * 0.3f, fillPaint)
-  strokePaint.color = BG
-  strokePaint.strokeWidth = half * 0.34f
-  val arm = half * 0.56f
-  canvas.drawLine(cx - arm, cy, cx + arm, cy, strokePaint)
-  canvas.drawLine(cx, cy - arm, cx, cy + arm, strokePaint)
-  val diag = arm * 0.7f
-  canvas.drawLine(cx - diag, cy - diag, cx + diag, cy + diag, strokePaint)
-  canvas.drawLine(cx - diag, cy + diag, cx + diag, cy - diag, strokePaint)
-}
-
-private fun QuotaPaints.drawGrokIcon(
-  canvas: Canvas,
-  cx: Float,
-  cy: Float,
-  half: Float,
-) {
-  strokePaint.color = INK
-  strokePaint.strokeWidth = half * 0.28f
-  canvas.drawCircle(cx, cy, half * 0.74f, strokePaint)
-  canvas.drawLine(cx - half * 0.6f, cy + half * 0.6f, cx + half * 0.6f, cy - half * 0.6f, strokePaint)
-}
-
-private fun QuotaPaints.drawOpenCodeIcon(
-  canvas: Canvas,
-  cx: Float,
-  cy: Float,
-  half: Float,
-) {
-  strokePaint.color = INK
-  strokePaint.strokeWidth = half * 0.24f
-  canvas.drawRect(cx - half * 0.82f, cy - half * 0.82f, cx + half * 0.82f, cy + half * 0.82f, strokePaint)
-  fillPaint.color = INK
-  canvas.drawRect(cx - half * 0.42f, cy - half * 0.42f, cx + half * 0.42f, cy + half * 0.42f, fillPaint)
-}
-
-private fun QuotaPaints.drawCodexIcon(
-  canvas: Canvas,
-  cx: Float,
-  cy: Float,
-  half: Float,
-) {
-  strokePaint.color = INK
-  strokePaint.strokeWidth = half * 0.22f
-  canvas.drawCircle(cx, cy, half * 0.84f, strokePaint)
-  val chevron = Path()
-  chevron.moveTo(cx - half * 0.36f, cy - half * 0.24f)
-  chevron.lineTo(cx - half * 0.06f, cy)
-  chevron.lineTo(cx - half * 0.36f, cy + half * 0.24f)
-  canvas.drawPath(chevron, strokePaint)
-  canvas.drawLine(cx + half * 0.06f, cy + half * 0.24f, cx + half * 0.4f, cy + half * 0.24f, strokePaint)
+  providerIcons.draw(canvas, provider, cx, cy, size)
 }
 
 internal fun QuotaPaints.drawStar(

@@ -35,6 +35,7 @@ internal class FloatingQuotaView(
     }
   override val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
   override val barShaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+  override val providerIcons = ProviderIcons(context)
 
   var harness: Provider = Provider.COMMAND_CODE
     set(value) {

@@ -8,6 +8,7 @@ Native Kotlin Android port of [code-usage](../../ia/code-usage): a panel with th
 
 - **Bar strip** mirrors the menu-bar title of code-usage for the selected harness (`5h 2% · W 63% · M 31%`, `W 46%`, or `–` when a harness has no window data); tap the strip to cycle Command Code → Grok → OpenCode → Codex, or tap a card's ★ to select it. The selection is persisted in `SharedPreferences`.
 - **Cards per harness** with the same limits as code-usage: plan badge and account chip, updated label, primary progress bar (weekly, or monthly fallback), secondary `5h` / `mensal` rows with reset countdowns, credits and monthly requests (Command Code), and the `hoje` / `7 dias` / `30 dias` rows — cost + tokens for Command Code and OpenCode, tokens + turnos for Grok and Codex.
+- **Real harness marks** from code-usage's SVG logos (Command Code, Grok, OpenCode inverted for the dark theme, Codex) are used in the bar strip, cards, floating pill and home-screen widget via `ProviderIcons`.
 - **Codex** windows are labelled by their own length (`5h` / `W` / `M`, so the free plan shows a single monthly window); **Grok** accounts that omit the weekly percentage show "Uso semanal não informado pela conta".
 - **Status isolation:** a provider that is not found or errors shows its notice inside its own card; a bridge failure keeps the last snapshot and shows an amber notice, retrying every 5 s while the app is visible.
 - **Refresh** every 60 s, on resume and on the ↻ button. The bridge caches the Command Code / OpenCode Go API limits for 5 minutes and keeps the last known values on failure.
@@ -133,15 +134,18 @@ app/src/main/kotlin/com/gestaobem/codeusage/kotlin/
   FloatingQuotaService.kt # foreground overlay service, 60 s refresh loop, notification, drag position prefs
   FloatingQuotaView.kt   # draggable pill (provider icon + harness + bar value + ×)
   QuotaWidgetProvider.kt # home-screen AppWidget (RemoteViews, cycle/refresh/open, snapshot cache + bridge retry)
-  WidgetIcons.kt         # renders provider/action icons to bitmaps for RemoteViews
+  WidgetIcons.kt         # renders action icons to bitmaps for RemoteViews; provider marks come from ProviderIcons
+  ProviderIcons.kt       # loads the real harness logo bitmaps (drawable-nodpi/ic_provider_*.png) for Canvas + RemoteViews
 app/src/main/res/layout/quota_widget.xml        # 4×1 bar layout (icon, title/value column, 3 actions)
 app/src/main/res/xml/quota_widget_info.xml      # AppWidgetProviderInfo (304×46dp, horizontal resize, 30 min)
 app/src/main/res/drawable/widget_bg.xml         # rounded dark bar background
 app/src/main/res/drawable/widget_preview.png    # widget picker preview (rendered from scripts/widget-preview.svg)
+app/src/main/res/drawable-nodpi/ic_provider_*.png # real harness logos, 144×144 (rendered from scripts/provider-icons/)
 app/src/main/res/drawable/ic_notification.xml   # notification small icon
 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png # launcher icon (rendered from scripts/icon.svg)
 scripts/icon.svg, scripts/widget-preview.svg    # brand asset sources (quota gauge ring + asterisk; widget bar)
-scripts/generate-assets.sh                      # rsvg-convert → ic_launcher.png + widget_preview.png
+scripts/provider-icons/*.svg                    # real code-usage harness SVGs (OpenCode inverted; Grok/Codex #E8ECF3)
+scripts/generate-assets.sh                      # rsvg-convert → ic_launcher.png, widget_preview.png, ic_provider_*.png
 ```
 
 ## Data contract (bridge → app)
