@@ -85,4 +85,56 @@ class QuotaStateTest {
     assertEquals(Provider.COMMAND_CODE, parseHarness(faker.randomAlpha()))
     assertNull(Provider.fromKey(faker.randomAlpha()))
   }
+
+  @Test
+  fun nextHarnessCyclesOnlyFavorites() {
+    val favorites = setOf(Provider.COMMAND_CODE, Provider.CODEX)
+
+    assertEquals(Provider.CODEX, nextHarness(Provider.COMMAND_CODE, favorites))
+    assertEquals(Provider.COMMAND_CODE, nextHarness(Provider.CODEX, favorites))
+    assertEquals(Provider.COMMAND_CODE, nextHarness(Provider.GROK, favorites))
+    assertEquals(Provider.GROK, nextHarness(Provider.COMMAND_CODE, emptySet()))
+    assertEquals(Provider.CODEX, nextHarness(Provider.CODEX, setOf(Provider.CODEX)))
+  }
+
+  @Test
+  fun togglesFavoritesWithoutChangingTheActiveHarness() {
+    val initial = QuotaState().withHarness(Provider.GROK)
+
+    val once = initial.toggleFavorite(Provider.COMMAND_CODE).toggleFavorite(Provider.CODEX)
+    assertEquals(setOf(Provider.COMMAND_CODE, Provider.CODEX), once.favorites)
+    assertEquals(Provider.GROK, once.harness)
+
+    val removed = once.toggleFavorite(Provider.COMMAND_CODE)
+    assertEquals(setOf(Provider.CODEX), removed.favorites)
+    assertEquals(Provider.CODEX, removed.nextHarness().harness)
+  }
+
+  @Test
+  fun stateNextHarnessRespectsFavorites() {
+    val state =
+      QuotaState()
+        .withHarness(Provider.COMMAND_CODE)
+        .withFavorites(setOf(Provider.COMMAND_CODE, Provider.OPEN_CODE))
+
+    assertEquals(Provider.OPEN_CODE, state.nextHarness().harness)
+    assertEquals(Provider.COMMAND_CODE, state.nextHarness().nextHarness().harness)
+  }
+
+  @Test
+  fun parsesAndFormatsFavoriteKeys() {
+    val raw = faker.randomAlpha()
+    assertTrue(parseFavorites(null).isEmpty())
+    assertTrue(parseFavorites(raw).isEmpty())
+    assertEquals(
+      setOf(Provider.COMMAND_CODE, Provider.CODEX),
+      parseFavorites("commandCode,codex"),
+    )
+    assertEquals(setOf(Provider.GROK), parseFavorites("bogus, grok"))
+    assertEquals("commandCode,codex", formatFavorites(setOf(Provider.CODEX, Provider.COMMAND_CODE)))
+    assertEquals(
+      setOf(Provider.COMMAND_CODE, Provider.GROK, Provider.OPEN_CODE, Provider.CODEX),
+      parseFavorites(Provider.values().joinToString(",") { it.key }),
+    )
+  }
 }

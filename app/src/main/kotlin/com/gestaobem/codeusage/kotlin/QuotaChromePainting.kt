@@ -144,7 +144,7 @@ internal fun QuotaView.drawFooter(
   val centerX = (left + right) / 2f
   drawLabel(
     canvas,
-    "★ fixa o harness na barra · toque na barra para trocar",
+    "★ favorita o harness · toque na barra para trocar",
     centerX,
     top + 16f,
     10f,

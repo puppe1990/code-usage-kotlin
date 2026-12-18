@@ -17,6 +17,7 @@ import com.gestaobem.codeusage.Provider
 import com.gestaobem.codeusage.SnapshotClient
 import com.gestaobem.codeusage.floatingValue
 import com.gestaobem.codeusage.nextHarness
+import com.gestaobem.codeusage.parseFavorites
 import com.gestaobem.codeusage.parseHarness
 import com.gestaobem.codeusage.parseSnapshot
 import java.util.concurrent.atomic.AtomicBoolean
@@ -28,6 +29,7 @@ class QuotaWidgetProvider : AppWidgetProvider() {
 
     private const val PREFS = "code_usage"
     private const val KEY_HARNESS = "harness"
+    private const val KEY_FAVORITES = "favorites"
     private const val KEY_SNAPSHOT = "snapshot_json"
     private const val KEY_ERROR = "snapshot_error"
     private const val REQUEST_CYCLE = 10
@@ -153,7 +155,8 @@ class QuotaWidgetProvider : AppWidgetProvider() {
   private fun cycleHarness(context: Context) {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     val current = parseHarness(prefs.getString(KEY_HARNESS, null))
-    prefs.edit().putString(KEY_HARNESS, nextHarness(current).key).apply()
+    val favorites = parseFavorites(prefs.getString(KEY_FAVORITES, null))
+    prefs.edit().putString(KEY_HARNESS, nextHarness(current, favorites).key).apply()
   }
 
   private fun launchRefresh(

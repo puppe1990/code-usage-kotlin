@@ -6,14 +6,14 @@ Native Kotlin Android port of [code-usage](../../ia/code-usage): a panel with th
 
 ## Features
 
-- **Bar strip** mirrors the menu-bar title of code-usage for the selected harness (`5h 2% · W 63% · M 31%`, `W 46%`, or `–` when a harness has no window data); tap the strip to cycle Command Code → Grok → OpenCode → Codex, or tap a card's ★ to select it. The selection is persisted in `SharedPreferences`.
+- **Bar strip** mirrors the menu-bar title of code-usage for the selected harness (`5h 2% · W 63% · M 31%`, `W 46%`, or `–` when a harness has no window data); tap the strip to cycle the active harness through your favorites (or all four when none is starred). Tap a card's ★ to **favorite/unfavorite any number of harnesses** (the active card gets an accent border); tap the card to make it the active harness. Both the active harness and the favorites are persisted in `SharedPreferences`.
 - **Cards per harness** with the same limits as code-usage: plan badge and account chip, updated label, primary progress bar (weekly, or monthly fallback), secondary `5h` / `mensal` rows with reset countdowns, credits and monthly requests (Command Code), and the `hoje` / `7 dias` / `30 dias` rows — cost + tokens for Command Code and OpenCode, tokens + turnos for Grok and Codex.
 - **Real harness marks** from code-usage's SVG logos (Command Code, Grok, OpenCode inverted for the dark theme, Codex) are used in the bar strip, cards, floating pill and home-screen widget via `ProviderIcons`.
 - **Codex** windows are labelled by their own length (`5h` / `W` / `M`, so the free plan shows a single monthly window); **Grok** accounts that omit the weekly percentage show "Uso semanal não informado pela conta".
 - **Status isolation:** a provider that is not found or errors shows its notice inside its own card; a bridge failure keeps the last snapshot and shows an amber notice, retrying every 5 s while the app is visible.
 - **Refresh** every 60 s, on resume and on the ↻ button. The bridge caches the Command Code / OpenCode Go API limits for 5 minutes and keeps the last known values on failure.
-- **Home-screen widget** (like Brave's search bar): a 4×1 rounded bar with the harness icon, name, `5h · W · M` values and three actions — ⇄ cycles the harness, ↻ refreshes (starting the bridge if needed), ↗ opens the app. Add it from the launcher: long-press home → Widgets → Code Usage.
-- **Floating widget:** the header toggle (left of ↻) puts the selected harness' bar over other apps as a draggable pill — tap cycles the harness, long-press opens the app, × closes; foreground service with a low-priority notification.
+- **Home-screen widget** (like Brave's search bar): a 4×1 rounded bar with the harness icon, name, `5h · W · M` values and three actions — ⇄ cycles the favorites (or all four when none is starred), ↻ refreshes (starting the bridge if needed), ↗ opens the app. Add it from the launcher: long-press home → Widgets → Code Usage.
+- **Floating widget:** the header toggle (left of ↻) puts the selected harness' bar over other apps as a draggable pill — tap cycles the favorites, long-press opens the app, × closes; foreground service with a low-priority notification.
 - **Bridge auto-start:** requests `com.termux.permission.RUN_COMMAND` on first launch and, whenever the snapshot request fails, sends `com.termux.RUN_COMMAND` to `RunCommandService` (background, idempotent health check, `setsid node bridge/start.mjs --bind 127.0.0.1 --port 18771`) with a 5 s retry gate. No boot hook, cron or runit service.
 - UI copy in Portuguese; identifiers and repo artifacts in English.
 
@@ -23,7 +23,7 @@ Native Kotlin Android port of [code-usage](../../ia/code-usage): a panel with th
 
 The 4×1 home-screen widget (same bar format Brave uses for its search widget) shows the selected harness' quota bar directly on the launcher: provider icon, harness name and the `5h · W · M` value, plus three actions on the right:
 
-- **⇄** (or tapping the bar body) cycles the harness (same `harness` preference as the app and the floating widget);
+- **⇄** (or tapping the bar body) cycles the harness through the favorites (same `harness`/`favorites` preferences as the app and the floating widget, or all four when none is starred);
 - **↻** fetches a fresh snapshot from the bridge; on failure it starts the Termux bridge and retries after 2 s, showing `–` only when there is no cached snapshot yet;
 - **↗** opens the app.
 
@@ -35,7 +35,7 @@ Add it via the launcher's widget picker (long-press the home screen → Widgets 
 
 Tapping the header's floating-window button (left of ↻) shows the selected harness' bar on top of other apps as a draggable pill (`Command Code 5h 4% · W 64% · M 32%`). It runs as a foreground service overlay (`SYSTEM_ALERT_WINDOW`; `TYPE_APPLICATION_OVERLAY` on Android 8+, `TYPE_PHONE` on 7) with a low-priority notification:
 
-- **tap** cycles the harness (same `SharedPreferences` key as the app, both stay in sync);
+- **tap** cycles the favorites (same `SharedPreferences` keys as the app, both stay in sync);
 - **long-press** opens the app;
 - **drag** moves the pill (position saved in prefs);
 - **×** (or the notification's "Fechar" action) stops the service and clears the preference;
@@ -70,7 +70,7 @@ Paths can be overridden in the bridge with `CODE_USAGE_CC_ROOT`, `CODE_USAGE_CC_
 `core/` is pure Kotlin/JVM tested with JUnit 4 and [kotlin-faker](https://github.com/serpro69/kotlin-faker) (fixed seeds): snapshot JSON parsing, formatting, the menu-bar values (`BarTitle`), the card display model, bridge client/launch/gate, HTTP transport against a local `ServerSocket`, and state transitions. `bridge/` is Node (ESM, no runtime dependencies) tested with `node:test` + `@faker-js/faker`, porting the code-usage fixtures and behavior (transcript/log/rollout parsers, plan-limit payloads, 5-minute caches, SQLite reader, HTTP server). Tests are deterministic and offline — nothing talks to the real bridge or live CLIs.
 
 ```bash
-npm test                 # compiles core + runs 54 JUnit tests, then 54 bridge tests
+npm test                 # compiles core + runs 59 JUnit tests, then 54 bridge tests
 ./scripts/build-apk.sh   # kotlinc + aapt2/javac (R class) + d8 + apksigner → build/code-usage.apk
 npm run ci               # format:check + ktlint + tests (hook + GitHub Actions mirror this)
 ```
@@ -103,7 +103,7 @@ Termux must allow external intents (`allow-external-apps = true` in `~/.termux/t
 
 - `npm run format:check` — Prettier for Markdown, JSON, YAML and `.mjs` (Kotlin/XML/shell are excluded in `.prettierignore`).
 - `npm run lint` — ktlint 1.5 (`ktlint-cli-1.5.0-all.jar` in `.tools/`, 2-space rules from `.editorconfig`).
-- `npm test` — compiles the core, runs the JUnit suite (54 tests) and the Node bridge tests (54 tests).
+- `npm test` — compiles the core, runs the JUnit suite (59 tests) and the Node bridge tests (54 tests).
 - Pre-commit (Husky): `.husky/pre-commit` runs lint, format:check and tests; `npm install` installs the hook.
 - GitHub Actions (`.github/workflows/ci.yml`): Node 22 + Java 17 + Kotlin 2.5.0, `npm ci` and the same gate on pushes/PRs to `main`.
 
@@ -115,11 +115,11 @@ core/src/main/kotlin/com/gestaobem/codeusage/
   SnapshotJson.kt        # bridge JSON → models (org.json), strict on limit fields
   Format.kt              # cost, tokens, percent, thousands, relative time, reset countdown
   BarTitle.kt            # menu-bar values per harness (5h/W/M, Codex length labels, fallbacks)
-  PanelModel.kt          # UI-ready card/bar model (headline, window rows, stats, notices)
+  PanelModel.kt          # UI-ready card/bar model (headline, window rows, stats, selected/favorite flags, notices)
   BridgeClient.kt        # SnapshotClient (GET /snapshot) + BridgeError
   HttpBridgeTransport.kt # HttpURLConnection with Proxy.NO_PROXY
   BridgeLaunch.kt        # Termux RUN_COMMAND script + 5 s start gate
-  QuotaState.kt          # immutable state transitions and harness selection
+  QuotaState.kt          # immutable state transitions, harness selection and favorites
 core/src/test/kotlin/com/gestaobem/codeusage/   # 7 JUnit test classes + faker fixtures
 bridge/
   start.mjs, server.mjs, snapshot.mjs, window.mjs, paths.mjs, json.mjs, errors.mjs

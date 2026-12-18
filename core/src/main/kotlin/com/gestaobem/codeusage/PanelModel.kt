@@ -31,6 +31,7 @@ data class PanelCard(
   val requestsLabel: String?,
   val stats: List<PanelStat>,
   val selected: Boolean,
+  val favorite: Boolean = false,
 )
 
 data class PanelBar(
@@ -52,11 +53,12 @@ object PanelModelBuilder {
     selected: Provider,
     nowMs: Long,
     notice: String? = null,
+    favorites: Set<Provider> = emptySet(),
   ): PanelModel =
     PanelModel(
       generatedLabel = "gerado ${formatRelativeTime(snapshot.generatedAtMs, nowMs)}",
       bar = PanelBar(selected, selected.displayName, BarTitle.format(snapshot, selected)),
-      cards = snapshot.providers.map { buildCard(it, selected, nowMs) },
+      cards = snapshot.providers.map { buildCard(it, selected, favorites, nowMs) },
       notice = notice,
     )
 
@@ -74,6 +76,7 @@ object PanelModelBuilder {
   private fun buildCard(
     usage: ProviderUsage,
     selected: Provider,
+    favorites: Set<Provider>,
     nowMs: Long,
   ): PanelCard {
     val block =
@@ -94,6 +97,7 @@ object PanelModelBuilder {
       requestsLabel = block?.requestsLabel,
       stats = stats(usage),
       selected = usage.provider == selected,
+      favorite = usage.provider in favorites,
     )
   }
 

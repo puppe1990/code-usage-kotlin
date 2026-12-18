@@ -45,7 +45,8 @@ internal fun QuotaView.drawProviderCard(
   val bottom = top + cardHeight(card)
   val pressed = pressedRegion == "card:${card.provider.key}" || pressedRegion == "star:${card.provider.key}"
   val fill = if (pressed) SURFACE_PRESS else SURFACE
-  drawBox(canvas, left, top, right, bottom, 14f, fill, LINE)
+  val stroke = if (card.selected) ACCENT else LINE
+  drawBox(canvas, left, top, right, bottom, 14f, fill, stroke, if (card.selected) 1.4f else 1f)
 
   val contentLeft = left + CARD_PAD
   val contentRight = right - CARD_PAD
@@ -75,7 +76,7 @@ private fun QuotaView.drawCardHeader(
 ): Float {
   val centerY = top + 12f
   val starCx = right - 8f
-  drawStar(canvas, starCx, centerY, 7f, if (card.selected) ACCENT else STAR_OFF)
+  drawStar(canvas, starCx, centerY, 7f, if (card.favorite) ACCENT else STAR_OFF)
   starRects[card.provider] = RectF(starCx - 15f, top - 2f, starCx + 15f, top + 26f)
 
   var titleRight = starCx - 16f

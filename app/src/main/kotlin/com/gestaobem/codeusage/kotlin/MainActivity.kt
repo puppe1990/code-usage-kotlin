@@ -20,7 +20,9 @@ import com.gestaobem.codeusage.Provider
 import com.gestaobem.codeusage.QuotaState
 import com.gestaobem.codeusage.REFRESH_INTERVAL_MS
 import com.gestaobem.codeusage.SnapshotClient
+import com.gestaobem.codeusage.formatFavorites
 import com.gestaobem.codeusage.nextHarness
+import com.gestaobem.codeusage.parseFavorites
 import com.gestaobem.codeusage.parseHarness
 import com.gestaobem.codeusage.parseSnapshot
 import java.util.concurrent.Executors
@@ -28,6 +30,7 @@ import java.util.concurrent.Executors
 private const val REQUEST_RUN_COMMAND = 1
 private const val PREFS = "code_usage"
 private const val KEY_HARNESS = "harness"
+private const val KEY_FAVORITES = "favorites"
 
 class MainActivity : Activity() {
   companion object {
@@ -58,15 +61,18 @@ class MainActivity : Activity() {
     window.statusBarColor = BG
     window.navigationBarColor = BG
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    val saved = parseHarness(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_HARNESS, null))
-    state = QuotaState(harness = saved, nowMs = System.currentTimeMillis())
+    val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+    val saved = parseHarness(prefs.getString(KEY_HARNESS, null))
+    val favorites = parseFavorites(prefs.getString(KEY_FAVORITES, null))
+    state = QuotaState(harness = saved, favorites = favorites, nowMs = System.currentTimeMillis())
     view =
       QuotaView(this).apply {
         state = this@MainActivity.state
         onRefresh = ::refresh
         onToggleFloating = ::toggleFloating
-        onCycleHarness = { selectHarness(nextHarness(state.harness)) }
+        onCycleHarness = { selectHarness(nextHarness(state.harness, state.favorites)) }
         onSelectHarness = ::selectHarness
+        onToggleFavorite = ::toggleFavorite
       }
     setContentView(view)
     requestBridgePermissionIfNeeded()
@@ -137,10 +143,21 @@ class MainActivity : Activity() {
     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_HARNESS, provider.key).apply()
   }
 
+  private fun toggleFavorite(provider: Provider) {
+    state = state.toggleFavorite(provider)
+    view.state = state
+    getSharedPreferences(PREFS, MODE_PRIVATE)
+      .edit()
+      .putString(KEY_FAVORITES, formatFavorites(state.favorites))
+      .apply()
+  }
+
   private fun syncHarnessFromPrefs() {
-    val saved = parseHarness(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_HARNESS, null))
-    if (saved == state.harness) return
-    state = state.withHarness(saved)
+    val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+    val saved = parseHarness(prefs.getString(KEY_HARNESS, null))
+    val favorites = parseFavorites(prefs.getString(KEY_FAVORITES, null))
+    if (saved == state.harness && favorites == state.favorites) return
+    state = state.withHarness(saved).withFavorites(favorites)
     view.state = state
   }
 

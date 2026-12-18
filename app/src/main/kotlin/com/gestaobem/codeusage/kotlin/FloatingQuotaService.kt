@@ -29,6 +29,7 @@ import com.gestaobem.codeusage.SnapshotClient
 import com.gestaobem.codeusage.UsageSnapshot
 import com.gestaobem.codeusage.floatingValue
 import com.gestaobem.codeusage.nextHarness
+import com.gestaobem.codeusage.parseFavorites
 import com.gestaobem.codeusage.parseHarness
 import com.gestaobem.codeusage.parseSnapshot
 import java.util.concurrent.Executors
@@ -43,6 +44,7 @@ class FloatingQuotaService :
     private const val NOTIFICATION_ID = 4242
     private const val PREFS = "code_usage"
     private const val KEY_HARNESS = "harness"
+    private const val KEY_FAVORITES = "favorites"
     private const val KEY_FLOAT_X = "float_x"
     private const val KEY_FLOAT_Y = "float_y"
 
@@ -137,7 +139,10 @@ class FloatingQuotaService :
       FloatingQuotaView(this).apply {
         harness = this@FloatingQuotaService.harness
         valueText = floatingValue(null, this@FloatingQuotaService.harness, null)
-        onCycle = { selectHarness(nextHarness(harness)) }
+        onCycle = {
+          val favorites = parseFavorites(prefs.getString(KEY_FAVORITES, null))
+          selectHarness(nextHarness(harness, favorites))
+        }
         onOpen = { openApp() }
         onClose = { stopFromWidget() }
         onDragStart = {

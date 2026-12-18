@@ -351,4 +351,34 @@ class PanelModelTest {
     assertEquals("gerado agora", model.generatedLabel)
     assertNull(model.notice)
   }
+
+  @Test
+  fun marksFavoritesAndSelectedIndependently() {
+    val snapshot =
+      snapshotOf(
+        providerUsage(Provider.COMMAND_CODE),
+        providerUsage(Provider.GROK),
+        providerUsage(Provider.CODEX),
+      )
+
+    val model =
+      PanelModelBuilder.build(
+        snapshot,
+        Provider.COMMAND_CODE,
+        FIXED_NOW_MS,
+        favorites = setOf(Provider.COMMAND_CODE, Provider.CODEX),
+      )
+
+    val commandCode = card(model, Provider.COMMAND_CODE)
+    assertTrue(commandCode.selected)
+    assertTrue(commandCode.favorite)
+
+    val grok = card(model, Provider.GROK)
+    assertFalse(grok.selected)
+    assertFalse(grok.favorite)
+
+    val codex = card(model, Provider.CODEX)
+    assertFalse(codex.selected)
+    assertTrue(codex.favorite)
+  }
 }

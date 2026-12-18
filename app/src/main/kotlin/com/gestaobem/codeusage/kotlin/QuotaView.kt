@@ -34,6 +34,7 @@ internal class QuotaView(
   var onToggleFloating: () -> Unit = {}
   var onCycleHarness: () -> Unit = {}
   var onSelectHarness: (Provider) -> Unit = {}
+  var onToggleFavorite: (Provider) -> Unit = {}
 
   internal val density = resources.displayMetrics.density
   override val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -87,6 +88,7 @@ internal class QuotaView(
           current.error?.let {
             "bridge: $it"
           },
+        favorites = current.favorites,
       )
   }
 
@@ -238,7 +240,11 @@ internal class QuotaView(
       region == "refresh" -> onRefresh()
       region == "float" -> onToggleFloating()
       region == "bar" -> onCycleHarness()
-      region.startsWith("star:") || region.startsWith("card:") -> {
+      region.startsWith("star:") -> {
+        val key = region.substringAfter(':')
+        Provider.fromKey(key)?.let(onToggleFavorite)
+      }
+      region.startsWith("card:") -> {
         val key = region.substringAfter(':')
         Provider.fromKey(key)?.let(onSelectHarness)
       }
