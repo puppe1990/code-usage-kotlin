@@ -1,0 +1,8 @@
+build/
+.tools/
+.gradle/
+.idea/
+*.iml
+local.properties
+node_modules/
+.husky/_/

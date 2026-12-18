@@ -1,0 +1,22 @@
+{
+  "name": "code-usage-kotlin",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Native Kotlin Android port of Code Usage (AI quota panel) with a TDD-tested core and a Termux snapshot bridge.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "lint": "./scripts/lint.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "./scripts/test.sh",
+    "ci": "npm run format:check && npm run lint && npm test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^9.9.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.9.8"
+  }
+}

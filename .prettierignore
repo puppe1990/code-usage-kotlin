@@ -1,0 +1,14 @@
+node_modules
+build
+.tools
+.git
+.husky
+package-lock.json
+*.kt
+*.kts
+*.xml
+*.sh
+*.png
+*.jar
+.editorconfig
+.gitignore
