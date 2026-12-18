@@ -30,6 +30,7 @@ import com.gestaobem.codeusage.UsageSnapshot
 import com.gestaobem.codeusage.floatingValue
 import com.gestaobem.codeusage.nextHarness
 import com.gestaobem.codeusage.parseHarness
+import com.gestaobem.codeusage.parseSnapshot
 import java.util.concurrent.Executors
 
 class FloatingQuotaService :
@@ -196,7 +197,9 @@ class FloatingQuotaService :
     mainHandler.removeCallbacks(retryRefresh)
     executor.execute {
       try {
-        val next = bridge.fetchSnapshot()
+        val body = bridge.fetchSnapshotBody()
+        val next = parseSnapshot(body)
+        QuotaWidgetProvider.publishSnapshot(applicationContext, body)
         mainHandler.post {
           inFlight = false
           snapshot = next

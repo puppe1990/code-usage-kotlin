@@ -216,9 +216,10 @@ internal fun QuotaPaints.drawRefreshIcon(
   cx: Float,
   cy: Float,
   spinning: Boolean,
+  color: Int = INK,
 ) {
   val radius = 6.5f
-  strokePaint.color = INK
+  strokePaint.color = color
   strokePaint.strokeWidth = 1.8f
   if (spinning) {
     val start = (System.currentTimeMillis() / 8 % 360).toFloat()
@@ -238,7 +239,7 @@ internal fun QuotaPaints.drawRefreshIcon(
   arrow.lineTo(ax - dirX * 1.2f + perpX * 3.2f, ay - dirY * 1.2f + perpY * 3.2f)
   arrow.lineTo(ax - dirX * 1.2f - perpX * 3.2f, ay - dirY * 1.2f - perpY * 3.2f)
   arrow.close()
-  fillPaint.color = INK
+  fillPaint.color = color
   canvas.drawPath(arrow, fillPaint)
 }
 
@@ -254,4 +255,52 @@ internal fun QuotaPaints.drawFloatingIcon(
   canvas.drawRoundRect(RectF(cx - 7f, cy - 6f, cx + 7f, cy + 6f), 2.5f, 2.5f, strokePaint)
   fillPaint.color = color
   canvas.drawRoundRect(RectF(cx - 4.5f, cy + 1.5f, cx + 4.5f, cy + 4.2f), 1.2f, 1.2f, fillPaint)
+}
+
+internal fun QuotaPaints.drawCycleIcon(
+  canvas: Canvas,
+  cx: Float,
+  cy: Float,
+  color: Int = INK_DIM,
+) {
+  strokePaint.color = color
+  strokePaint.strokeWidth = 1.6f
+  canvas.drawLine(cx - 5.5f, cy - 2.5f, cx + 5.5f, cy - 2.5f, strokePaint)
+  val top = Path()
+  top.moveTo(cx + 2.8f, cy - 5f)
+  top.lineTo(cx + 5.5f, cy - 2.5f)
+  top.lineTo(cx + 2.8f, cy)
+  canvas.drawPath(top, strokePaint)
+  canvas.drawLine(cx + 5.5f, cy + 2.5f, cx - 5.5f, cy + 2.5f, strokePaint)
+  val bottom = Path()
+  bottom.moveTo(cx - 2.8f, cy)
+  bottom.lineTo(cx - 5.5f, cy + 2.5f)
+  bottom.lineTo(cx - 2.8f, cy + 5f)
+  canvas.drawPath(bottom, strokePaint)
+}
+
+internal fun QuotaPaints.drawOpenIcon(
+  canvas: Canvas,
+  cx: Float,
+  cy: Float,
+  color: Int = INK_DIM,
+) {
+  strokePaint.color = color
+  strokePaint.strokeWidth = 1.6f
+  val box = Path()
+  box.moveTo(cx + 1.5f, cy - 5.5f)
+  box.lineTo(cx - 4f, cy - 5.5f)
+  box.quadTo(cx - 5.5f, cy - 5.5f, cx - 5.5f, cy - 4f)
+  box.lineTo(cx - 5.5f, cy + 4f)
+  box.quadTo(cx - 5.5f, cy + 5.5f, cx - 4f, cy + 5.5f)
+  box.lineTo(cx + 3.5f, cy + 5.5f)
+  box.quadTo(cx + 5f, cy + 5.5f, cx + 5f, cy + 4f)
+  box.lineTo(cx + 5f, cy - 1.5f)
+  canvas.drawPath(box, strokePaint)
+  canvas.drawLine(cx - 0.5f, cy + 0.5f, cx + 5f, cy - 5f, strokePaint)
+  val head = Path()
+  head.moveTo(cx + 1.5f, cy - 5.2f)
+  head.lineTo(cx + 5.2f, cy - 5.2f)
+  head.lineTo(cx + 5.2f, cy - 1.5f)
+  canvas.drawPath(head, strokePaint)
 }

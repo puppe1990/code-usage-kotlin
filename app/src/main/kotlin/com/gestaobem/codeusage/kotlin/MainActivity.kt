@@ -22,6 +22,7 @@ import com.gestaobem.codeusage.REFRESH_INTERVAL_MS
 import com.gestaobem.codeusage.SnapshotClient
 import com.gestaobem.codeusage.nextHarness
 import com.gestaobem.codeusage.parseHarness
+import com.gestaobem.codeusage.parseSnapshot
 import java.util.concurrent.Executors
 
 private const val REQUEST_RUN_COMMAND = 1
@@ -111,7 +112,9 @@ class MainActivity : Activity() {
     mutate { it.refreshStarted(System.currentTimeMillis()) }
     executor.execute {
       try {
-        val snapshot = bridge.fetchSnapshot()
+        val body = bridge.fetchSnapshotBody()
+        val snapshot = parseSnapshot(body)
+        QuotaWidgetProvider.publishSnapshot(applicationContext, body)
         mainHandler.post {
           inFlight = false
           mutate { it.loaded(snapshot, System.currentTimeMillis()) }

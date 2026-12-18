@@ -1,6 +1,6 @@
 # AGENTS
 
-Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (TDD with JUnit 4 + kotlin-faker) + Canvas-drawn `app/` UI (panel + floating overlay widget). No Gradle, AndroidX, Compose, or WebView. The app reads a JSON snapshot from the local Termux bridge in `bridge/` (`http://127.0.0.1:18771`, `GET /snapshot`) and starts it through Termux `RUN_COMMAND`.
+Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (TDD with JUnit 4 + kotlin-faker) + Canvas-drawn `app/` UI (panel, home-screen AppWidget and floating overlay widget). No Gradle, AndroidX, Compose, or WebView. The app reads a JSON snapshot from the local Termux bridge in `bridge/` (`http://127.0.0.1:18771`, `GET /snapshot`) and starts it through Termux `RUN_COMMAND`.
 
 ## Commands
 
@@ -29,8 +29,8 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - Faker: `kotlin-faker` (`io.github.serpro69:kotlin-faker:1.16.2`) via `seededFaker()` in `TestFaker.kt`; bridge tests use `@faker-js/faker` with `faker.seed(...)`.
 - Port goldens from `ia/code-usage` (`src-tauri/src/usage/*.rs` + fixtures) — keep parsers and limits math equal when editing either side.
 - Tests never touch the real CLIs, the bridge or live APIs: bridge module tests use fixtures and local `http.createServer` stubs; SQLite tests build a temp DB.
-- Rendering/layout changes: `npm test && ./scripts/build-apk.sh`, then install on device and check portrait (scroll, taps on bar/★/refresh/floating toggle, and the floating pill over another app).
-- Keep `scripts/test.sh` as the one-command test entry point and update README test counts when adding tests (currently 53 JUnit + 54 Node bridge tests).
+- Rendering/layout changes: `npm test && ./scripts/build-apk.sh`, then install on device and check portrait (scroll, taps on bar/★/refresh/floating toggle, the floating pill over another app, and the 4×1 home-screen widget in the launcher picker).
+- Keep `scripts/test.sh` as the one-command test entry point and update README test counts when adding tests (currently 54 JUnit + 54 Node bridge tests).
 
 ## Structure
 
@@ -44,7 +44,12 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
   - `QuotaPalette.kt`, `QuotaPainting.kt`, `QuotaChromePainting.kt`, `QuotaCardsPainting.kt` — Canvas renderers; `QuotaPainting` helpers extend the `QuotaPaints` interface shared by `QuotaView` and `FloatingQuotaView`.
   - `FloatingQuotaService.kt` — foreground overlay service (`TYPE_APPLICATION_OVERLAY` on O+, `TYPE_PHONE` below), notification channel/action, 60 s refresh loop, 5 s retry, shared prefs listener and drag position.
   - `FloatingQuotaView.kt` — draggable pill (icon + harness + bar value + ×; tap cycles, long-press opens the app, × closes).
-- `app/src/main/res/drawable/ic_notification.xml` — notification small icon (the build compiles the generated `R` class with `javac`).
+  - `QuotaWidgetProvider.kt` — home-screen AppWidget (Brave-style 4×1 bar): `onUpdate` renders from cache, `onReceive` handles `WIDGET_CYCLE` / `WIDGET_REFRESH` / `APPWIDGET_UPDATE` (background thread + `goAsync`, 2 s bridge-start retry), `publishSnapshot` caches the bridge JSON in prefs and updates every widget.
+  - `WidgetIcons.kt` — `QuotaPaints` implementation that rasterizes provider/cycle/refresh/open icons into bitmaps for `RemoteViews`.
+- `app/src/main/res/layout/quota_widget.xml` — 4×1 widget layout (`widget_root/icon/text/title/value/cycle/refresh/open`).
+- `app/src/main/res/xml/quota_widget_info.xml` — `AppWidgetProviderInfo` (304×46 dp, horizontal resize, 30 min updatePeriodMillis, home_screen).
+- `app/src/main/res/drawable/widget_bg.xml` — rounded dark bar background; `app/src/main/res/drawable/ic_notification.xml` — notification small icon.
+- The build compiles the generated `R` class (`aapt2 --java` + `javac` → `build/r.jar`) because the app references `R.layout.quota_widget`, `R.id.widget_*` and `R.drawable.ic_notification`.
 - Centralize colors in `QuotaPalette.kt`; bridge URL/port and workdir in core `BridgeLaunch.kt`.
 
 ## Bridge / app caveats
@@ -59,4 +64,5 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
 - Package `com.gestaobem.codeusage.kotlin` (core package `com.gestaobem.codeusage`, same split as `hy300-remoto-kotlin`).
 - Floating widget: overlay requires `SYSTEM_ALERT_WINDOW` (adb: `appops set com.gestaobem.codeusage.kotlin SYSTEM_ALERT_WINDOW allow`) and runs as a foreground service with a `floating_quota` notification channel (`FOREGROUND_SERVICE` permission). Shared prefs keys: `harness`, `floating`, `float_x`, `float_y` (px). `FloatingQuotaService.isRunning` is read by the activity; `onResume` re-reads `harness` and auto-starts the widget when `floating` is wanted and `Settings.canDrawOverlays` is true. Tapping × or the notification action clears `floating` and stops the service; the activity's header toggle is left of ↻.
 - Build script order matters: aapt2 compiles/link resources and generates `R.java` (`--java build/r-java`), `javac` builds `build/r.jar` for `R.drawable.ic_notification`, then `kotlinc` compiles core+app with `build/r.jar` on the classpath. Never reference `R` without that step.
-- `floatingValue(snapshot, harness, error)` in core decides the pill text (`BarTitle`, `…` while loading, `–` offline); the service keeps the last snapshot on failure.
+- `floatingValue(snapshot, harness, error)` in core decides the pill/widget text (`BarTitle`, `…` while loading, `–` offline); the service and widget keep the last snapshot on failure.
+- Home-screen widget: the receiver is exported with `APPWIDGET_UPDATE` + `android.appwidget.provider` meta-data and needs no overlay permission. Prefs cache keys: `snapshot_json`, `snapshot_error` (plus `harness`). `MainActivity.refresh` and `FloatingQuotaService.refresh` call `fetchSnapshotBody()` and `QuotaWidgetProvider.publishSnapshot(...)` after every successful fetch so the widget stays current whenever the app or floating pill is used. Widget clicks are explicit broadcasts (`WIDGET_CYCLE`/`WIDGET_REFRESH`) so the body/⇄ cycle the harness and ↻ refresh + start the bridge if needed; ↗ opens `MainActivity`. On Android 10 the launcher binds the 4×1 widget (`dumpsys appwidget` shows `QuotaWidgetProvider`); test `am broadcast -n com.gestaobem.codeusage.kotlin/.QuotaWidgetProvider -a com.gestaobem.codeusage.kotlin.action.WIDGET_CYCLE` works from adb shell too. `updatePeriodMillis` is 30 minutes; the widget is added via long-press home → Widgets → Code Usage.

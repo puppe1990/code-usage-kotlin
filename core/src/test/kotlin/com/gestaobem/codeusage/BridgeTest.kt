@@ -49,6 +49,19 @@ class BridgeTest {
   }
 
   @Test
+  fun fetchesTheRawSnapshotBodyForCaching() {
+    val body = snapshotJson(FIXED_NOW_MS)
+    val client = SnapshotClient("http://127.0.0.1:18771", FakeTransport { HttpReply(200, body) })
+
+    assertEquals(body, client.fetchSnapshotBody())
+
+    val busy = SnapshotClient("http://127.0.0.1:18771", FakeTransport { HttpReply(503, "busy") })
+    val error = runCatching { busy.fetchSnapshotBody() }.exceptionOrNull()
+    assertTrue(error is BridgeError)
+    assertTrue(error!!.message!!.contains("HTTP 503"))
+  }
+
+  @Test
   fun reportsHttpFailuresWithStatusAndBody() {
     val transport = FakeTransport { HttpReply(500, "{\"error\":\"boom\"}") }
     val client = SnapshotClient("http://127.0.0.1:18771", transport)

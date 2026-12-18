@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Code Usage</string>
+  <string name="widget_description">Cotas de IA (Command Code, Grok, OpenCode, Codex)</string>
+  <string name="widget_cycle">Trocar harness</string>
+  <string name="widget_refresh">Atualizar cotas</string>
+  <string name="widget_open">Abrir o Code Usage</string>
 </resources>

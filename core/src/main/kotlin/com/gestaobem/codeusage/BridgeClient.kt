@@ -20,7 +20,7 @@ class SnapshotClient(
   private val baseUrl: String,
   private val transport: BridgeTransport,
 ) {
-  fun fetchSnapshot(): UsageSnapshot {
+  fun fetchSnapshotBody(): String {
     val url = snapshotUrl(baseUrl)
     val reply =
       try {
@@ -31,8 +31,13 @@ class SnapshotClient(
     if (reply.status != 200) {
       throw BridgeError("snapshot: HTTP ${reply.status}: ${reply.body.trim()}")
     }
+    return reply.body
+  }
+
+  fun fetchSnapshot(): UsageSnapshot {
+    val body = fetchSnapshotBody()
     return try {
-      parseSnapshot(reply.body)
+      parseSnapshot(body)
     } catch (err: SnapshotParseError) {
       throw BridgeError("snapshot: ${err.message}", err)
     }
