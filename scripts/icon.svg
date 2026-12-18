@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E2A40"/>
+      <stop offset="1" stop-color="#0A0D14"/>
+    </linearGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4ADE80"/>
+      <stop offset="0.6" stop-color="#FACC15"/>
+      <stop offset="1" stop-color="#F87171"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="180" height="180" rx="42" fill="url(#bg)" stroke="#3A4A66" stroke-width="3"/>
+  <circle cx="96" cy="96" r="54" fill="none" stroke="#232C3C" stroke-width="14"/>
+  <circle cx="96" cy="96" r="54" fill="none" stroke="url(#gauge)" stroke-width="14" stroke-linecap="round"
+          stroke-dasharray="237.5 339.3" transform="rotate(-90 96 96)"/>
+  <g stroke="#E8ECF3" stroke-width="8.5" stroke-linecap="round">
+    <line x1="76" y1="96" x2="116" y2="96"/>
+    <line x1="96" y1="76" x2="96" y2="116"/>
+    <line x1="81.9" y1="81.9" x2="110.1" y2="110.1"/>
+    <line x1="81.9" y1="110.1" x2="110.1" y2="81.9"/>
+  </g>
+</svg>

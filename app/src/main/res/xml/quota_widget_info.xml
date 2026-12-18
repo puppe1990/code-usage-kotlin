@@ -4,6 +4,7 @@
     android:initialLayout="@layout/quota_widget"
     android:minHeight="46dp"
     android:minWidth="304dp"
+    android:previewImage="@drawable/widget_preview"
     android:resizeMode="horizontal"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

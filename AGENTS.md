@@ -48,7 +48,8 @@ Native Kotlin Android port of code-usage (AI quota panel). Pure Kotlin `core/` (
   - `WidgetIcons.kt` — `QuotaPaints` implementation that rasterizes provider/cycle/refresh/open icons into bitmaps for `RemoteViews`.
 - `app/src/main/res/layout/quota_widget.xml` — 4×1 widget layout (`widget_root/icon/text/title/value/cycle/refresh/open`).
 - `app/src/main/res/xml/quota_widget_info.xml` — `AppWidgetProviderInfo` (304×46 dp, horizontal resize, 30 min updatePeriodMillis, home_screen).
-- `app/src/main/res/drawable/widget_bg.xml` — rounded dark bar background; `app/src/main/res/drawable/ic_notification.xml` — notification small icon.
+- `app/src/main/res/drawable/widget_bg.xml` — rounded dark bar background; `app/src/main/res/drawable/ic_notification.xml` — notification small icon; `app/src/main/res/drawable/widget_preview.png` — widget picker preview (`previewImage` in `quota_widget_info.xml`).
+- Brand assets are generated: edit `scripts/icon.svg` (quota gauge ring green→yellow→red + asterisk) or `scripts/widget-preview.svg`, then run `./scripts/generate-assets.sh` (`rsvg-convert` → `mipmap-xxxhdpi/ic_launcher.png` 192×192 and `drawable/widget_preview.png` 912×138). Never hand-edit the PNGs; the launcher icon is the new gauge mark, not Aura's planet.
 - The build compiles the generated `R` class (`aapt2 --java` + `javac` → `build/r.jar`) because the app references `R.layout.quota_widget`, `R.id.widget_*` and `R.drawable.ic_notification`.
 - Centralize colors in `QuotaPalette.kt`; bridge URL/port and workdir in core `BridgeLaunch.kt`.
 

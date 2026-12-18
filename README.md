@@ -137,7 +137,11 @@ app/src/main/kotlin/com/gestaobem/codeusage/kotlin/
 app/src/main/res/layout/quota_widget.xml        # 4×1 bar layout (icon, title/value column, 3 actions)
 app/src/main/res/xml/quota_widget_info.xml      # AppWidgetProviderInfo (304×46dp, horizontal resize, 30 min)
 app/src/main/res/drawable/widget_bg.xml         # rounded dark bar background
+app/src/main/res/drawable/widget_preview.png    # widget picker preview (rendered from scripts/widget-preview.svg)
 app/src/main/res/drawable/ic_notification.xml   # notification small icon
+app/src/main/res/mipmap-xxxhdpi/ic_launcher.png # launcher icon (rendered from scripts/icon.svg)
+scripts/icon.svg, scripts/widget-preview.svg    # brand asset sources (quota gauge ring + asterisk; widget bar)
+scripts/generate-assets.sh                      # rsvg-convert → ic_launcher.png + widget_preview.png
 ```
 
 ## Data contract (bridge → app)
